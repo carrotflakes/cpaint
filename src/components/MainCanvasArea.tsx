@@ -52,22 +52,53 @@ function useKeyboardShortcuts() {
 
   useEffect(() => {
     const keyDown = (e: KeyboardEvent) => {
-      if (e.key === "p")
+      // Ignore Alt combinations, including AltGr, which reports ctrlKey on Windows.
+      if (e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (mod && key === "s") {
+        e.preventDefault();
+        save();
+        return;
+      }
+
+      // Leave typing and the native text undo to the focused field.
+      if (isTextField(e.target)) return;
+
+      if (mod) {
+        if (key === "z") {
+          e.preventDefault();
+          if (e.shiftKey) store.redo();
+          else store.undo();
+        }
+        return;
+      }
+
+      if (key === "p")
         useAppState.setState({ uiState: { ...store.uiState, tool: "brush" } });
-      if (e.key === "e")
+      if (key === "e")
         useAppState.getState().update((draft) => {
           draft.uiState.erase = !draft.uiState.erase;
         });
-      if (e.key === "f")
+      if (key === "f")
         useAppState.setState({ uiState: { ...store.uiState, tool: "fill" } });
-      if (e.ctrlKey && e.key === "s") {
-        e.preventDefault();
-        save();
-      }
-      if (e.ctrlKey && e.key === "z") store.undo();
-      if (e.ctrlKey && e.key === "Z") store.redo();
     };
     window.addEventListener("keydown", keyDown);
     return () => window.removeEventListener("keydown", keyDown);
   }, [store.uiState, store.undo, store.redo]);
+}
+
+// Sliders, checkboxes and the like don't take text, so shortcuts keep working there.
+const NON_TEXT_INPUT_TYPES = ["range", "checkbox", "radio", "button", "color"];
+
+function isTextField(target: EventTarget | null) {
+  if (target instanceof HTMLInputElement)
+    return !NON_TEXT_INPUT_TYPES.includes(target.type);
+  return (
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    (target instanceof HTMLElement && target.isContentEditable)
+  );
 }

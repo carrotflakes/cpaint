@@ -64,6 +64,27 @@ export function startTouchBrush({ brushType, width, color, opacity, erase, alpha
   return touch;
 }
 
+// The radius a brush paints at the given pressure, in canvas pixels.
+// Keep in sync with the brush implementations.
+export function getBrushRadius(brushType: string, width: number, pressure: number): number {
+  switch (brushType) {
+    case "soft":
+    case "particle1":
+    case "particle3.1":
+      return width * pressure;
+    case "particle2":
+      return width * (pressure * 0.5 + 0.1);
+    case "cat":
+      return width * 0.39;
+    case "pixel":
+      return 0.5;
+    case "particle3":
+    case "hard":
+    default:
+      return width;
+  }
+}
+
 export function startTouchSoft({ width, color, opacity, canvasSize }:
   { width: number, color: string, opacity: number, canvasSize: [number, number] }
 ): Touch {
