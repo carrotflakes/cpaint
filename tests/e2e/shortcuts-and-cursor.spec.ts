@@ -97,3 +97,18 @@ test('cursor circle is shown for a pen, following its pressure', async ({ page }
   await move(1);
   await expect(circle).toHaveAttribute('r', '10');
 });
+
+test('Enter that confirms IME conversion does not close the file name field', async ({ page }) => {
+  await page.click('[title="Click to edit name"]');
+  const input = page.locator('input').first();
+  await input.fill('お絵描き');
+
+  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+  await input.dispatchEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true });
+  await expect(input).toBeVisible();
+  await expect(page.locator('[title="Click to edit name"]')).not.toContainText('お絵描き');
+
+  await input.press('Enter');
+  await expect(input).toBeHidden();
+  await expect(page.locator('[title="Click to edit name"]')).toContainText('お絵描き');
+});

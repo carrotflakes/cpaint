@@ -158,6 +158,9 @@ function FileInfo({
         value={editName}
         onChange={(e) => setEditName(e.target.value)}
         onKeyDown={(e) => {
+          // Enter also confirms IME conversion. Safari ends the composition before
+          // this event, so it needs the keyCode check as well.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Enter") {
             if (editName.trim() && imageMeta.name !== editName.trim()) {
               useAppState.setState((state) => ({
